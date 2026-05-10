@@ -7,9 +7,8 @@
     },
     "destination": {
         "server": "test.serwer.com",
-        "port": 323,
-        "sss": "user",
-        "s": "haslo",
-        "pies": true
+        "port": 419,
+        "login": "user",
+        "password": "haslo"
     }
 }
