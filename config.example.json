@@ -1,0 +1,15 @@
+{
+    "source": {
+        "server": "test.serwer.pl",
+        "port": 323,
+        "login": "admin",
+        "password": "haslo"
+    },
+    "destination": {
+        "server": "test.serwer.com",
+        "port": 323,
+        "sss": "user",
+        "s": "haslo",
+        "pies": true
+    }
+}
