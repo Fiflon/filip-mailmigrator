@@ -7,7 +7,6 @@ import (
 	"filip-mail-migrator/internal/worker"
 	"fmt"
 	"log"
-	"time"
 )
 
 func main() {
@@ -19,31 +18,6 @@ func main() {
 
 	fmt.Printf("%v\n", cfg)
 
-	emails := []models.Email{
-		{
-			UID:       1,
-			MessageID: "<abc123@example.com>",
-			Subject:   "Testowy email",
-			From:      "nadawca@example.com",
-			To:        []string{"odbiorca@example.com"},
-			Date:      time.Now(),
-			Body:      []byte("Treść testowego emaila."),
-			Flags:     []string{"\\Seen"},
-			Folder:    "INBOX",
-		},
-		{
-			UID:       2,
-			MessageID: "<def456@example.com>",
-			Subject:   "Drugi testowy email",
-			From:      "nadawca@example.com",
-			To:        []string{"odbiorca@example.com"},
-			Date:      time.Now(),
-			Body:      []byte("Treść drugiego testowego emaila."),
-			Flags:     []string{},
-			Folder:    "INBOX",
-		},
-	}
-
 	emailClient := imapclient.NewCurlIMAPClient(
 		cfg.Source.Server,
 		cfg.Source.Login,
@@ -53,12 +27,25 @@ func main() {
 
 	ids, err := emailClient.FetchUIDs("INBOX")
 	if err != nil {
-		log.Fatalf("Błąd Fetchowania UIDs: %v\n", err)
+		log.Fatalf("Błąd Fetchowania UIDs: %v", err)
+	}
+	log.Printf("Znaleziono %d maili. Rozpoczynam pobieranie...", len(ids))
+
+	var emailsToProcess []models.Email
+
+	for _, id := range ids {
+
+		task := models.Email{
+			UID:    uint32(id),
+			Folder: "INBOX",
+		}
+		emailsToProcess = append(emailsToProcess, task)
 	}
 
-	log.Printf("Otrzymane wartosci ID: %v", ids)
-
-	if err := worker.StartProcessing(4, emails); err != nil {
-		log.Fatalf("Błąd przetwarzania: %v\n", err)
+	log.Printf("Uruchamiam Pool...")
+	if err := worker.StartProcessing(4, emailsToProcess, emailClient); err != nil {
+		log.Fatalf("Błąd Worker Poola: %v", err)
 	}
+
+	log.Printf("Wszystkie zadania zakończone sukcesem!")
 }

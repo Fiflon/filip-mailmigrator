@@ -2,12 +2,13 @@ package worker
 
 import (
 	"errors"
+	"filip-mail-migrator/internal/imapclient"
 	"filip-mail-migrator/internal/models"
 	"log"
 	"sync"
 )
 
-func StartProcessing(numOfWorkers int, emails []models.Email) error {
+func StartProcessing(numOfWorkers int, emails []models.Email, imapClient *imapclient.CurlIMAPClient) error {
 
 	if len(emails) < 1 {
 		return errors.New("number of emails can't be less than 1")
@@ -24,7 +25,7 @@ func StartProcessing(numOfWorkers int, emails []models.Email) error {
 
 	for i := 0; i < numOfWorkers; i++ {
 		wg.Add(1)
-		go worker(i, tasks, results, &wg)
+		go worker(i, tasks, results, &wg, imapClient)
 	}
 
 	for _, email := range emails {
