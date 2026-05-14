@@ -2,6 +2,7 @@ package main
 
 import (
 	"filip-mail-migrator/internal/config"
+	"filip-mail-migrator/internal/imapclient"
 	"filip-mail-migrator/internal/models"
 	"filip-mail-migrator/internal/worker"
 	"fmt"
@@ -42,6 +43,20 @@ func main() {
 			Folder:    "INBOX",
 		},
 	}
+
+	emailClient := imapclient.NewCurlIMAPClient(
+		cfg.Source.Server,
+		cfg.Source.Login,
+		cfg.Source.Password,
+		cfg.Source.Port,
+	)
+
+	ids, err := emailClient.FetchUIDs("INBOX")
+	if err != nil {
+		log.Fatalf("Błąd Fetchowania UIDs: %v\n", err)
+	}
+
+	log.Printf("Otrzymane wartosci ID: %v", ids)
 
 	if err := worker.StartProcessing(4, emails); err != nil {
 		log.Fatalf("Błąd przetwarzania: %v\n", err)
