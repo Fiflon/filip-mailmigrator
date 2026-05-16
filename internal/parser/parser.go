@@ -13,7 +13,7 @@ var rfc822SizeRe = regexp.MustCompile(`RFC822\.SIZE\s+(\d+)`)
 func ParseFetchSize(rawResponse string) (int64, error) {
 	matches := rfc822SizeRe.FindStringSubmatch(rawResponse)
 	if len(matches) < 2 {
-		return 0, fmt.Errorf("parser: nie można sparsować RFC822.SIZE z: %q", rawResponse)
+		return 0, fmt.Errorf("parser: failed to parse RFC822.SIZE from: %q", rawResponse)
 	}
 	return strconv.ParseInt(matches[1], 10, 64)
 }
@@ -44,7 +44,7 @@ func ParseSearch(rawResponse string) ([]int, error) {
 		for field := range fields {
 			parsed, err := strconv.ParseUint(field, 10, 64)
 			if err != nil {
-				log.Printf("parser: pomijam nieprawidłowy token %q: %v", field, err)
+				log.Printf("parser: skipping invalid token %q: %v", field, err)
 				continue
 			}
 			response = append(response, int(parsed))

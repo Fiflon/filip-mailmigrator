@@ -41,9 +41,9 @@ func StartProcessing(numOfWorkers int, emails []models.Email, imapSourceClient *
 
 	for result := range results {
 		if result.Error != nil {
-			logger.Error("Odebrano error zadania %v: %v", result.UID, result.Error)
+			logger.Error("Task %v failed: %v", result.UID, result.Error)
 		} else {
-			logger.Success("Odebrano pozytywny result zadania %v: %v", result.UID, result.Success)
+			logger.Success("Task %v completed: %v", result.UID, result.Success)
 		}
 	}
 

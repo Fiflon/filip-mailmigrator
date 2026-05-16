@@ -56,7 +56,7 @@ func (client *CurlIMAPClient) FetchMessage(folderName string, uid uint32) (strin
 		return true
 	})
 	if err := easy.Perform(); err != nil {
-		log.Printf("Nie udało się fetchowac maila z UID %v: %v", uid, err)
+		log.Printf("Failed to fetch email with UID %v: %v", uid, err)
 	}
 
 	return emailBody, nil
@@ -90,7 +90,7 @@ func (client *CurlIMAPClient) FetchMessageStream(folderName string, uid uint32, 
 		return err == nil
 	})
 	if err := easy.Perform(); err != nil {
-		log.Printf("Nie udało się fetchowac maila z UID %v: %v", uid, err)
+		log.Printf("Failed to fetch email with UID %v: %v", uid, err)
 	}
 
 	return nil

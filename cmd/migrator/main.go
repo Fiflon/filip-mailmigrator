@@ -10,10 +10,10 @@ import (
 )
 
 func main() {
-	logger.Info("Startujemy migrator poczty...")
+	logger.Info("Starting mail migrator...")
 	cfg, err := config.LoadConfig("./config.json")
 	if err != nil {
-		logger.Fatal("Błąd otwirania pliku config. Zakończenie programu. Error: %v", err)
+		logger.Fatal("Failed to open config file: %v", err)
 	}
 
 	fmt.Printf("%v\n", cfg)
@@ -27,7 +27,7 @@ func main() {
 
 	ids, err := emailSourceClient.FetchUIDs("INBOX")
 	if err != nil {
-		logger.Fatal("Błąd Fetchowania UIDs: %v", err)
+		logger.Fatal("Failed to fetch UIDs: %v", err)
 	}
 
 	emailDestinationClient := imapclient.NewCurlIMAPClient(
@@ -37,7 +37,7 @@ func main() {
 		cfg.Destination.Port,
 	)
 
-	logger.Info("Znaleziono %d maili. Rozpoczynam pobieranie...", len(ids))
+	logger.Info("Found %d emails. Starting migration...", len(ids))
 
 	var emailsToProcess []models.Email
 
@@ -49,10 +49,10 @@ func main() {
 		emailsToProcess = append(emailsToProcess, task)
 	}
 
-	logger.Info("Uruchamiam Pool...")
+	logger.Info("Starting worker pool...")
 	if err := worker.StartProcessing(4, emailsToProcess, emailSourceClient, emailDestinationClient); err != nil {
-		logger.Fatal("Błąd Worker Poola: %v", err)
+		logger.Fatal("Worker pool error: %v", err)
 	}
 
-	logger.Success("Wszystkie zadania zakończone sukcesem!")
+	logger.Success("All tasks completed successfully!")
 }

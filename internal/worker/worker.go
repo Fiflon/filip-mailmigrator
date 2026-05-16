@@ -12,11 +12,11 @@ func worker(id int, tasks <-chan models.Email, results chan<- models.MigrationRe
 	defer wg.Done()
 
 	for task := range tasks {
-		logger.WorkerInfo(id, "Pobieram maila UID: %d...", task.UID)
+		logger.WorkerInfo(id, "Fetching email UID: %d...", task.UID)
 
 		size, err := imapSourceClient.FetchMessageSize("INBOX", task.UID)
 		if err != nil {
-			logger.WorkerError(id, "Błąd pobierania rozmiaru UID %v: %v", task.UID, err)
+			logger.WorkerError(id, "Failed to fetch size for UID %v: %v", task.UID, err)
 			results <- models.MigrationResult{UID: task.UID, Error: err}
 			continue
 		}
@@ -32,11 +32,11 @@ func worker(id int, tasks <-chan models.Email, results chan<- models.MigrationRe
 		result := models.MigrationResult{UID: task.UID}
 		if err == nil {
 			result.Success = true
-			logger.WorkerSuccess(id, "FETCH %v zakończony pomyślnie", task.UID)
+			logger.WorkerSuccess(id, "FETCH %v completed successfully", task.UID)
 			results <- result
 		} else {
 			result.Error = err
-			logger.WorkerError(id, "FETCH %v zakończony z błędem: %v", task.UID, err)
+			logger.WorkerError(id, "FETCH %v failed: %v", task.UID, err)
 		}
 	}
 

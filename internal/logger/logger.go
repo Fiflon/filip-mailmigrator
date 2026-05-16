@@ -57,5 +57,5 @@ func WorkerError(id int, format string, args ...any) {
 }
 
 func WorkerDone(id int) {
-	fmt.Printf("%s%s[WORKER %d]%s %sKanał zamknięty%s\n", timestamp(), yellow, id, reset, gray, reset)
+	fmt.Printf("%s%s[WORKER %d]%s %sChannel closed%s\n", timestamp(), yellow, id, reset, gray, reset)
 }
