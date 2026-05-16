@@ -3,17 +3,17 @@ package main
 import (
 	"filip-mail-migrator/internal/config"
 	"filip-mail-migrator/internal/imapclient"
+	"filip-mail-migrator/internal/logger"
 	"filip-mail-migrator/internal/models"
 	"filip-mail-migrator/internal/worker"
 	"fmt"
-	"log"
 )
 
 func main() {
-	log.Printf("Startujemy migrator poczty...")
+	logger.Info("Startujemy migrator poczty...")
 	cfg, err := config.LoadConfig("./config.json")
 	if err != nil {
-		log.Fatalf("Błąd otwirania pliku config. Zakończenie programu. Error: %v\n", err)
+		logger.Fatal("Błąd otwirania pliku config. Zakończenie programu. Error: %v", err)
 	}
 
 	fmt.Printf("%v\n", cfg)
@@ -27,14 +27,13 @@ func main() {
 
 	ids, err := emailClient.FetchUIDs("INBOX")
 	if err != nil {
-		log.Fatalf("Błąd Fetchowania UIDs: %v", err)
+		logger.Fatal("Błąd Fetchowania UIDs: %v", err)
 	}
-	log.Printf("Znaleziono %d maili. Rozpoczynam pobieranie...", len(ids))
+	logger.Info("Znaleziono %d maili. Rozpoczynam pobieranie...", len(ids))
 
 	var emailsToProcess []models.Email
 
 	for _, id := range ids {
-
 		task := models.Email{
 			UID:    uint32(id),
 			Folder: "INBOX",
@@ -42,10 +41,10 @@ func main() {
 		emailsToProcess = append(emailsToProcess, task)
 	}
 
-	log.Printf("Uruchamiam Pool...")
+	logger.Info("Uruchamiam Pool...")
 	if err := worker.StartProcessing(4, emailsToProcess, emailClient); err != nil {
-		log.Fatalf("Błąd Worker Poola: %v", err)
+		logger.Fatal("Błąd Worker Poola: %v", err)
 	}
 
-	log.Printf("Wszystkie zadania zakończone sukcesem!")
+	logger.Success("Wszystkie zadania zakończone sukcesem!")
 }

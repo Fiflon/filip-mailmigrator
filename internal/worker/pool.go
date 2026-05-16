@@ -3,8 +3,8 @@ package worker
 import (
 	"errors"
 	"filip-mail-migrator/internal/imapclient"
+	"filip-mail-migrator/internal/logger"
 	"filip-mail-migrator/internal/models"
-	"log"
 	"sync"
 )
 
@@ -41,9 +41,9 @@ func StartProcessing(numOfWorkers int, emails []models.Email, imapClient *imapcl
 
 	for result := range results {
 		if result.Error != nil {
-			log.Printf("Odebrano error zadania %v: %v", result.UID, result.Error)
+			logger.Error("Odebrano error zadania %v: %v", result.UID, result.Error)
 		} else {
-			log.Printf("Odebrano pozytywny result zadania %v: %v", result.UID, result.Success)
+			logger.Success("Odebrano pozytywny result zadania %v: %v", result.UID, result.Success)
 		}
 	}
 

@@ -2,9 +2,8 @@ package worker
 
 import (
 	"filip-mail-migrator/internal/imapclient"
+	"filip-mail-migrator/internal/logger"
 	"filip-mail-migrator/internal/models"
-	"fmt"
-	"log"
 	"sync"
 )
 
@@ -14,7 +13,7 @@ func worker(id int, tasks <-chan models.Email, results chan<- models.MigrationRe
 	defer wg.Done()
 
 	for task := range tasks {
-		fmt.Printf("[WORKER %v] Pobieram maila UID: %d...\n", id, task.UID)
+		logger.WorkerInfo(id, "Pobieram maila UID: %d...", task.UID)
 
 		rawBody, err := client.FetchMessage("INBOX", task.UID)
 
@@ -26,15 +25,13 @@ func worker(id int, tasks <-chan models.Email, results chan<- models.MigrationRe
 				preview = preview[:previewMaxLen]
 			}
 
-			log.Printf("[WORKER %v] FETCH %v zakończony pomyślnie. Początek treści: %v", id, task.UID, preview)
+			logger.WorkerSuccess(id, "FETCH %v zakończony pomyślnie. Początek treści: %v", task.UID, preview)
 			results <- result
 		} else {
 			result.Error = err
-			log.Printf("[WORKER %v] FETCH %v zakończony z błędem. Początek treści: %v", id, task.UID, err)
-
+			logger.WorkerError(id, "FETCH %v zakończony z błędem: %v", task.UID, err)
 		}
 	}
 
-	fmt.Printf("[WORKER %v] Kanał zamkniety\n", id)
-
+	logger.WorkerDone(id)
 }
