@@ -8,7 +8,7 @@ import (
 	"sync"
 )
 
-func StartProcessing(numOfWorkers int, emails []models.Email, imapClient *imapclient.CurlIMAPClient) error {
+func StartProcessing(numOfWorkers int, emails []models.Email, imapSourceClient *imapclient.CurlIMAPClient, imapDestinationClient *imapclient.CurlIMAPClient) error {
 
 	if len(emails) < 1 {
 		return errors.New("number of emails can't be less than 1")
@@ -23,9 +23,9 @@ func StartProcessing(numOfWorkers int, emails []models.Email, imapClient *imapcl
 
 	var wg sync.WaitGroup
 
-	for i := 0; i < numOfWorkers; i++ {
+	for i := range numOfWorkers {
 		wg.Add(1)
-		go worker(i, tasks, results, &wg, imapClient)
+		go worker(i, tasks, results, &wg, imapSourceClient, imapDestinationClient)
 	}
 
 	for _, email := range emails {
